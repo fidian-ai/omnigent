@@ -39,8 +39,9 @@ spec:
         - name: db-upgrade
           # Must match the Deployment, or the two migrate to different schema
           # versions. omnigent-install.sh --migrate rewrites this line from the
-          # live Deployment; keep it in step for standalone runs.
-          image: us-central1-docker.pkg.dev/fidian-dev-1/omnigent/omnigent-server:v0.15.0-k8s-e2b@sha256:74081e428a04df4421eb13bb08b4e8aefc68e200f5f6b0469f048c908984a9a4
+          # live Deployment; keep it in step for standalone runs (re-pin with
+          # @sha256:... once v0.24.0-k8s-e2b is built and pushed).
+          image: us-central1-docker.pkg.dev/fidian-dev-1/omnigent/omnigent-server:v0.24.0-k8s-e2b
           imagePullPolicy: IfNotPresent
           # db-upgrade echoes the URL it was handed, password and all, and pod
           # logs outlive the Job. Redact the credential on the way out;

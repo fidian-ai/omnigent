@@ -17,16 +17,14 @@ spec:
           # The upstream ghcr image omits those extras and reports "sandbox
           # provider unavailable" at first launch.
           #
-          # Build it from this branch, not from the release tag: the tag alone
-          # is missing the local changes carried on top of it.
+          # This branch carries zero Python patches on top of upstream v0.24.0
+          # (only this Kustomize overlay): host/runner patches live in
+          # deployment-gcp/deploy/e2b/patch_omnigent_upstream.py in fidian.
           #
-          # Pinned by digest, not just the tag. A tag is mutable: rebuilding
-          # it leaves nodes that already cached the old one serving stale code
-          # under pullPolicy IfNotPresent, silently and per-node. The digest
-          # makes the kubelet fetch exactly this build. Re-pin it after every
-          # rebuild — `gcloud artifacts docker images describe <image>:<tag>
-          # --format='value(image_summary.digest)'`.
-          image: us-central1-docker.pkg.dev/fidian-dev-1/omnigent/omnigent-server:v0.15.0-k8s-e2b@sha256:74081e428a04df4421eb13bb08b4e8aefc68e200f5f6b0469f048c908984a9a4
+          # Pin by digest once built and pushed (`gcloud artifacts docker images
+          # describe <image>:<tag> --format='value(image_summary.digest)'`). A
+          # tag is mutable and IfNotPresent can serve a cached build per-node.
+          image: us-central1-docker.pkg.dev/fidian-dev-1/omnigent/omnigent-server:v0.24.0-k8s-e2b
           imagePullPolicy: IfNotPresent
           env:
             # Selects the managed-sandbox backend. Read from a file, not from
