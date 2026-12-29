@@ -24,7 +24,7 @@ spec:
           # Pin by digest once built and pushed (`gcloud artifacts docker images
           # describe <image>:<tag> --format='value(image_summary.digest)'`). A
           # tag is mutable and IfNotPresent can serve a cached build per-node.
-          image: us-central1-docker.pkg.dev/fidian-dev-1/omnigent/omnigent-server:v0.27.0-k8s-e2b
+          image: us-central1-docker.pkg.dev/fidian-dev-1/omnigent/omnigent-server:v0.27.0-k8s-e2b@sha256:5fdb364b10a1966ccf81880e194bb0fdc3c668f4acc8f6466f14aa1a28d7ac45
           imagePullPolicy: IfNotPresent
           env:
             # Selects the managed-sandbox backend. Read from a file, not from

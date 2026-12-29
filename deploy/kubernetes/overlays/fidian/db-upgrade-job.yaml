@@ -41,7 +41,7 @@ spec:
           # versions. omnigent-install.sh --migrate rewrites this line from the
           # live Deployment; keep it in step for standalone runs (re-pin with
           # @sha256:... once v0.27.0-k8s-e2b is built and pushed).
-          image: us-central1-docker.pkg.dev/fidian-dev-1/omnigent/omnigent-server:v0.27.0-k8s-e2b
+          image: us-central1-docker.pkg.dev/fidian-dev-1/omnigent/omnigent-server:v0.27.0-k8s-e2b@sha256:5fdb364b10a1966ccf81880e194bb0fdc3c668f4acc8f6466f14aa1a28d7ac45
           imagePullPolicy: IfNotPresent
           # db-upgrade echoes the URL it was handed, password and all, and pod
           # logs outlive the Job. Redact the credential on the way out;
