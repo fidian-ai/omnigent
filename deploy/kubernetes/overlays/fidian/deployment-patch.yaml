@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omnigent
+spec:
+  # RWO PVC (omnigent-artifacts) can only attach to one node at a time.
+  # RollingUpdate would spin up the replacement before killing the old pod
+  # and hit MultiAttach when they land on different nodes.
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      containers:
+        - name: omnigent
+          # Built from deploy/docker/Dockerfile with OMNIGENT_EXTRAS=kubernetes,e2b
+          # (deployment-gcp/deploy/server-image/Makefile in the fidian repo).
+          # The upstream ghcr image omits those extras and reports "sandbox
+          # provider unavailable" at first launch.
+          #
+          # This branch carries zero Python patches on top of upstream v0.27.0
+          # (only this Kustomize overlay): host/runner patches live in
+          # deployment-gcp/deploy/e2b/patch_omnigent_upstream.py in fidian.
+          #
+          # Pin by digest once built and pushed (`gcloud artifacts docker images
+          # describe <image>:<tag> --format='value(image_summary.digest)'`). A
+          # tag is mutable and IfNotPresent can serve a cached build per-node.
+          image: us-central1-docker.pkg.dev/fidian-dev-1/omnigent/omnigent-server:v0.27.0-k8s-e2b@sha256:5fdb364b10a1966ccf81880e194bb0fdc3c668f4acc8f6466f14aa1a28d7ac45
+          imagePullPolicy: IfNotPresent
+          env:
+            # Selects the managed-sandbox backend. Read from a file, not from
+            # the env-based omnigent-config ConfigMap.
+            - name: OMNIGENT_CONFIG
+              value: /etc/omnigent/config.yaml
+          # The entrypoint runs Alembic before binding the port. A large
+          # backlog of migrations takes minutes, which the liveness probe
+          # would read as a hang and kill mid-rewrite. Liveness and readiness
+          # stay suspended until this passes.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          volumeMounts:
+            - name: sandbox-config
+              mountPath: /etc/omnigent
+      volumes:
+        - name: sandbox-config
+          configMap:
+            name: omnigent-sandbox-config
